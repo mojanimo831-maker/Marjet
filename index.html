@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Marketplace</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b0b0c;color:#f2f2f2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:14px 14px 90px}
+button{background:#17171a;color:#f2f2f2;border:1px solid #2a2a30;border-radius:10px;font-size:13px;font-family:inherit;cursor:pointer}
+button:active,button.on{background:#e5303a;border-color:#e5303a;color:#fff}
+input,select{background:#17171a;color:#f2f2f2;border:1px solid #2a2a30;border-radius:10px;width:100%;padding:10px 12px;font-size:15px;font-family:inherit}
+input:focus,select:focus{border-color:#e5303a;outline:none}
+.cp{padding:8px 14px;margin:0 6px 8px 0;border-radius:20px}
+.lg{padding:4px 10px;margin:0 5px 10px 0;font-size:12px;border-radius:8px}
+.it{background:#17171a;border:1px solid #26262b;border-radius:14px;padding:10px;cursor:pointer}
+.it:active{border-color:#e5303a}
+.th{height:70px;border-radius:10px;background:#222228;display:flex;align-items:center;justify-content:center;color:#e5303a;font-size:26px;margin-bottom:8px}
+.pr{color:#ff4752;font-weight:500;font-size:14px}
+.mt{color:#8a8a92;font-size:12px}
+.er{color:#ff6b73;font-size:12px;min-height:16px;margin:2px 0 6px}
+.nv{position:fixed;left:0;right:0;bottom:0;background:#0b0b0c;border-top:1px solid #26262b;padding:10px 0 14px;color:#8a8a92;font-size:11px}
+.nv>div{max-width:480px;margin:0 auto;display:flex;justify-content:space-around}
+.nv .i{text-align:center;cursor:pointer}.nv .a{color:#e5303a}
+.rw{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="langs"></div>
+<div id="search" style="background:#17171a;border:1px solid #26262b;border-radius:12px;padding:10px 12px;color:#8a8a92;font-size:14px;margin-bottom:12px"></div>
+<div id="view"></div>
+</div>
+<div class="nv"><div id="nav"></div></div>
+<script>
+var tg=window.Telegram&&window.Telegram.WebApp;
+try{if(tg){tg.ready();tg.expand();tg.setHeaderColor('#0b0b0c');tg.setBackgroundColor('#0b0b0c')}}catch(e){}
+
+var T={
+en:{search:'Search services',all:'All',coaching:'Coaching',duo:'Duo play',boost:'Boost',back:'Back',seller:'seller',ver:'checked by moderator',price:'Price',net:'To seller, 80%',fee:'Marketplace fee, 20%',warn:'Most games ban boosting. The account may be blocked.',buy:'Buy for ',hold:'Stars are held until you confirm the service is done.',frozen:'Stars held',sent:'The seller was notified. Confirm when the service is done.',n1:'Market',n2:'Sell',n3:'Deals',n4:'Profile',you:'You',nt:'New listing',fT:'Title',fC:'Category',fP:'Price in stars',fG:'You receive',fS:'Submit for review',eT:'Enter a title',eP:'Enter a price above 0',rev:'On review',ok:'Sent to the moderator. It will appear after approval.',ph:'What do you offer?',t:['Match review, 1 hr','Play together, 2 hrs','Deck help','Rank boost','Practice in a pair','Game setup']},
+ru:{search:'Поиск услуг',all:'Все',coaching:'Коучинг',duo:'Дуо',boost:'Буст',back:'Назад',seller:'продавец',ver:'проверено модератором',price:'Цена',net:'Продавцу, 80%',fee:'Комиссия маркета, 20%',warn:'Большинство игр запрещают буст. Аккаунт могут заблокировать.',buy:'Купить за ',hold:'Звёзды заморожены, пока вы не подтвердите выполнение.',frozen:'Звёзды заморожены',sent:'Продавец получил уведомление. Подтвердите, когда услуга будет выполнена.',n1:'Маркет',n2:'Продать',n3:'Сделки',n4:'Профиль',you:'Вы',nt:'Новое объявление',fT:'Название',fC:'Категория',fP:'Цена в звёздах',fG:'Вы получите',fS:'Отправить на проверку',eT:'Введите название',eP:'Введите цену больше 0',rev:'На проверке',ok:'Отправлено модератору. Появится после одобрения.',ph:'Что вы предлагаете?',t:['Разбор матчей, 1 ч','Игра вместе, 2 ч','Помощь с колодой','Повышение ранга','Тренировка в паре','Настройка игры']},
+uk:{search:'Пошук послуг',all:'Усе',coaching:'Коучинг',duo:'Дуо',boost:'Буст',back:'Назад',seller:'продавець',ver:'перевірено модератором',price:'Ціна',net:'Продавцю, 80%',fee:'Комісія маркету, 20%',warn:'Більшість ігор забороняють буст. Акаунт можуть заблокувати.',buy:'Купити за ',hold:'Зірки заморожені, доки ви не підтвердите виконання.',frozen:'Зірки заморожено',sent:'Продавець отримав повідомлення. Підтвердіть, коли послугу виконано.',n1:'Маркет',n2:'Продати',n3:'Угоди',n4:'Профіль',you:'Ви',nt:'Нове оголошення',fT:'Назва',fC:'Категорія',fP:'Ціна в зірках',fG:'Ви отримаєте',fS:'Надіслати на перевірку',eT:'Введіть назву',eP:'Введіть ціну більше 0',rev:'На перевірці',ok:'Надіслано модератору. З’явиться після схвалення.',ph:'Що ви пропонуєте?',t:['Розбір матчів, 1 год','Гра разом, 2 год','Допомога з колодою','Підняття рангу','Тренування у парі','Налаштування гри']},
+kk:{search:'Қызметтерді іздеу',all:'Барлығы',coaching:'Коучинг',duo:'Дуо',boost:'Буст',back:'Артқа',seller:'сатушы',ver:'модератор тексерген',price:'Бағасы',net:'Сатушыға, 80%',fee:'Маркет комиссиясы, 20%',warn:'Көптеген ойындар бустқа тыйым салады. Аккаунт бұғатталуы мүмкін.',buy:'Сатып алу: ',hold:'Орындалғанын растағанша жұлдыздар қатырылады.',frozen:'Жұлдыздар қатырылды',sent:'Сатушыға хабарлама жіберілді. Қызмет орындалғанда растаңыз.',n1:'Маркет',n2:'Сату',n3:'Мәмілелер',n4:'Профиль',you:'Сіз',nt:'Жаңа хабарландыру',fT:'Атауы',fC:'Санаты',fP:'Жұлдыздағы бағасы',fG:'Сіз аласыз',fS:'Тексеруге жіберу',eT:'Атауын енгізіңіз',eP:'0-ден жоғары баға енгізіңіз',rev:'Тексеруде',ok:'Модераторға жіберілді. Мақұлданғаннан кейін пайда болады.',ph:'Не ұсынасыз?',t:['Матчтарды талдау, 1 сағ','Бірге ойнау, 2 сағ','Колодаға көмек','Рангті көтеру','Жұппен жаттығу','Ойынды баптау']},
+es:{search:'Buscar servicios',all:'Todo',coaching:'Coaching',duo:'Dúo',boost:'Boost',back:'Atrás',seller:'vendedor',ver:'verificado por el moderador',price:'Precio',net:'Al vendedor, 80%',fee:'Comisión del mercado, 20%',warn:'La mayoría de los juegos prohíben el boost. La cuenta puede ser bloqueada.',buy:'Comprar por ',hold:'Las estrellas quedan retenidas hasta que confirmes el servicio.',frozen:'Estrellas retenidas',sent:'El vendedor fue notificado. Confirma cuando el servicio esté hecho.',n1:'Mercado',n2:'Vender',n3:'Tratos',n4:'Perfil',you:'Tú',nt:'Nuevo anuncio',fT:'Título',fC:'Categoría',fP:'Precio en estrellas',fG:'Recibes',fS:'Enviar a revisión',eT:'Escribe un título',eP:'Escribe un precio mayor que 0',rev:'En revisión',ok:'Enviado al moderador. Aparecerá tras la aprobación.',ph:'¿Qué ofreces?',t:['Análisis de partidas, 1 h','Jugar juntos, 2 h','Ayuda con el mazo','Subir de rango','Práctica en pareja','Configurar el juego']}
+};
+var codes={en:'EN',ru:'RU',uk:'UA',kk:'KZ',es:'ES'};
+var items=[{c:'coaching',s:'Alex',p:150},{c:'duo',s:'Marta',p:80},{c:'coaching',s:'Danylo',p:120},{c:'boost',s:'Igor',p:600},{c:'duo',s:'Sofia',p:95},{c:'coaching',s:'Bohdan',p:60}];
+/* Demo only: listings you add are kept in this browser. A real marketplace needs a server and database. */
+function loadMine(){try{return JSON.parse(localStorage.getItem('mk_items')||'[]')}catch(e){return []}}
+function saveMine(){try{localStorage.setItem('mk_items',JSON.stringify(items.filter(function(x){return x.u})))}catch(e){}}
+items=items.concat(loadMine());
+var cats=['all','coaching','duo','boost'],lang='en',cat='all',sel=-1,bought=false,page='market',notice=false,errT=false,errP=false,f={t:'',c:'coaching',p:''};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function setLang(l){lang=l;draw()}
+function setCat(c){cat=c;draw()}
+function pick(i){sel=i;bought=false;notice=false;draw()}
+function back(){sel=-1;draw()}
+function buy(){bought=true;draw()}
+function go(p){page=p;sel=-1;notice=false;draw()}
+function clr(id,k){document.getElementById(id).textContent='';if(k=='t')errT=false;else errP=false}
+function upd(){var p=parseInt(f.p,10);document.getElementById('gt').textContent=p>0?Math.round(p*0.8):0}
+function submit(){
+var t=f.t.trim(),p=parseInt(f.p,10);
+errT=!t;errP=!(p>0);
+if(errT||errP){draw();return}
+items.push({c:f.c,s:null,p:p,u:t,rev:true});saveMine();
+f={t:'',c:'coaching',p:''};page='market';cat='all';notice=true;draw();
+}
+function title(it,i,L){return it.u?esc(it.u):L.t[i]}
+function draw(){
+var L=T[lang];
+document.getElementById('langs').innerHTML=Object.keys(codes).map(function(k){return '<button class="lg'+(k==lang?' on':'')+'" onclick="setLang(\''+k+'\')">'+codes[k]+'</button>'}).join('');
+document.getElementById('search').innerHTML='<i class="ti ti-search" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>'+L.search;
+function nv(p,ic,lb){return '<div class="i '+(page==p?'a':'')+'"'+(p?' onclick="go(\''+p+'\')"':'')+'><i class="ti '+ic+'" style="font-size:22px"></i><br>'+lb+'</div>'}
+document.getElementById('nav').innerHTML=nv('market','ti-home',L.n1)+nv('sell','ti-plus',L.n2)+'<div class="i"><i class="ti ti-shopping-cart" style="font-size:22px"></i><br>'+L.n3+'</div><div class="i"><i class="ti ti-user" style="font-size:22px"></i><br>'+L.n4+'</div>';
+var h='';
+if(page=='sell'){
+var opts=['coaching','duo','boost'].map(function(c){return '<option value="'+c+'"'+(f.c==c?' selected':'')+'>'+L[c]+'</option>'}).join('');
+var warn=f.c=='boost'?'<div style="margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:#2a1517;color:#ff6b73;font-size:13px">'+L.warn+'</div>':'';
+h='<div style="font-size:18px;font-weight:500;margin-bottom:12px">'+L.nt+'</div><label class="mt">'+L.fT+'</label><input id="ti" placeholder="'+L.ph+'" style="margin:4px 0 2px" oninput="f.t=this.value;clr(\'e1\',\'t\')"><div id="e1" class="er">'+(errT?L.eT:'')+'</div><label class="mt">'+L.fC+'</label><select id="ca" style="margin:4px 0 8px" onchange="f.c=this.value;draw()">'+opts+'</select>'+warn+'<label class="mt">'+L.fP+'</label><input id="pr" type="number" inputmode="numeric" min="1" step="1" style="margin:4px 0 2px" oninput="f.p=this.value;upd();clr(\'e2\',\'p\')"><div id="e2" class="er">'+(errP?L.eP:'')+'</div><div class="rw"><span class="mt">'+L.fG+'</span><span id="gt">0</span></div><button onclick="submit()" style="width:100%;padding:13px;margin-top:10px;font-size:15px" class="on">'+L.fS+'</button>';
+}else if(sel<0){
+h=(notice?'<div style="padding:8px 10px;border-radius:10px;background:#1c2a1f;color:#7ddc8f;font-size:13px;margin-bottom:10px">'+L.ok+'</div>':'')+'<div>'+cats.map(function(c){return '<button class="cp'+(c==cat?' on':'')+'" onclick="setCat(\''+c+'\')">'+L[c]+'</button>'}).join('')+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+items.map(function(it,i){if(cat!='all'&&it.c!=cat)return '';return '<div class="it" onclick="pick('+i+')"><div class="th"><i class="ti ti-device-gamepad-2"></i></div><div style="font-size:13px;margin-bottom:4px">'+title(it,i,L)+'</div><div class="mt">'+L[it.c]+' · '+(it.s||L.you)+'</div>'+(it.rev?'<div style="font-size:11px;color:#ff6b73;margin-top:2px">'+L.rev+'</div>':'')+'<div class="pr" style="margin-top:6px"><i class="ti ti-star" style="font-size:14px;vertical-align:-2px"></i> '+it.p+'</div></div>'}).join('')+'</div>';
+}else{
+var it=items[sel],fee=Math.round(it.p*0.2),net=it.p-fee;
+var w=it.c=='boost'?'<div style="margin:10px 0;padding:8px 10px;border-radius:10px;background:#2a1517;color:#ff6b73;font-size:13px">'+L.warn+'</div>':'';
+h='<button onclick="back()" style="padding:7px 12px;margin-bottom:12px"><i class="ti ti-arrow-left" style="vertical-align:-2px"></i> '+L.back+'</button><div class="th" style="height:110px;font-size:40px"><i class="ti ti-device-gamepad-2"></i></div><div style="font-size:18px;font-weight:500">'+title(it,sel,L)+'</div><div class="mt" style="margin:4px 0 10px">'+L[it.c]+' · '+L.seller+' '+(it.s||L.you)+' · '+(it.rev?L.rev:L.ver)+'</div><div class="rw"><span class="mt">'+L.price+'</span><span>'+it.p+'</span></div><div class="rw"><span class="mt">'+L.net+'</span><span>'+net+'</span></div><div class="rw"><span class="mt">'+L.fee+'</span><span>'+fee+'</span></div>'+w+'<button class="'+(bought?'on':'')+'" onclick="buy()" style="width:100%;padding:13px;margin-top:10px;font-size:15px">'+(bought?L.frozen:L.buy+it.p)+'</button><p class="mt" style="margin:8px 0 0;text-align:center">'+(bought?L.sent:L.hold)+'</p>';
+}
+document.getElementById('view').innerHTML=h;
+if(page=='sell'){document.getElementById('ti').value=f.t;document.getElementById('pr').value=f.p;upd()}
+}
+draw();
+</script>
+</body>
+</html>
